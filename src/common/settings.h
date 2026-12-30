@@ -773,6 +773,9 @@ struct Values {
                                                Category::RendererAdvanced};
     SwitchableSetting<bool> mkw_dynamic_fps{linkage, false, "mkw_dynamic_fps",
                                             Category::RendererAdvanced};
+    // Splatoon Raiders: keep its simulation at 60 Hz while rendering at the host rate.
+    SwitchableSetting<bool> raiders_dynamic_fps{linkage, true, "raiders_dynamic_fps",
+                                                Category::RendererAdvanced};
 
     // Hyrule Warriors: Age of Imprisonment: 30 FPS at normal game speed while 60 can't be held,
     // or always (core/hle/service/nx2_frame_interval.h).

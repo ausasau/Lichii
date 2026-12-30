@@ -2385,9 +2385,16 @@ private:
         // there.
         const u64 app_program_id = system.GetApplicationProcessProgramID();
         const bool release_paced = Nx2ReleasePaced(app_program_id);
-        const int frames_ahead = frames_ahead_setting == -1 && release_paced
+        const auto* const process = ctx.GetThread().GetOwnerProcess();
+        const bool raiders_dynamic =
+            process != nullptr &&
+            process->GetProgramId() == Common::GameIds::SplatoonRaidersProgramId &&
+            process->IsRaidersDynamicFpsPatchApplied();
+        const int frames_ahead = raiders_dynamic
                                      ? 0
-                                     : Nx2FramesAhead(frames_ahead_setting, app_program_id);
+                                     : (frames_ahead_setting == -1 && release_paced
+                                            ? 0
+                                            : Nx2FramesAhead(frames_ahead_setting, app_program_id));
         const bool ahead_wait_yields = Nx2AheadWaitYields(frames_ahead_setting, app_program_id);
         m_patient_waits = Nx2PatientPresent(app_program_id);
         const auto entered = std::chrono::steady_clock::now();
@@ -2425,14 +2432,15 @@ private:
         m_previous_fence_id = ~w[22];
         m_previous_fence_value = w[24];
         const auto waited = std::chrono::steady_clock::now();
-        const auto pacing = PresentInterval(w[12], ctx.GetThread().GetOwnerProcess());
+        const auto pacing = PresentInterval(w[12], process);
         // With this frame's fence reached, return before its deadline and release the buffer
         // through a fence instead. Not on a wait that can return with the frame unfinished, and
         // not with timestamp recorders, which record after the pacing as before (a release-paced
         // title records the release's deadline instead). Single-core keeps the blocking path and
         // its tick-based speed limiter.
         const bool queueable =
-            system.IsMulticore() && frames_ahead == 0 && (release_paced || (w[18] & 0xf) == 0) &&
+            !raiders_dynamic && system.IsMulticore() && frames_ahead == 0 &&
+            (release_paced || (w[18] & 0xf) == 0) &&
             (~w[22] >= 192 ||
              system.Host1x().GetSyncpointManager().IsReadyGuest(~w[22], w[24]));
         std::optional<Nx2PresentReleases::Release> release;
@@ -2857,6 +2865,12 @@ private:
      * @param process Owning process, for the Mario Kart World dynamic FPS case; may be null.
      */
     std::optional<PresentPacing> PresentInterval(u32 timing, const Kernel::KProcess* process) {
+        if (process != nullptr &&
+            process->GetProgramId() == Common::GameIds::SplatoonRaidersProgramId &&
+            process->IsRaidersDynamicFpsPatchApplied()) {
+            Tegra::g_nx2_guest_frame_interval_ns.store(0, std::memory_order_relaxed);
+            return std::nullopt;
+        }
         const bool trace = Common::DkbFrameTrace::Enabled();
         if (trace) {
             if (m_frame_trace.previous_word && *m_frame_trace.previous_word != timing) {

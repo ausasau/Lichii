@@ -393,6 +393,12 @@ std::unique_ptr<TranslationMap> InitializeTranslations(QObject* parent) {
     INSERT(Settings, fps_limit, tr("FPS Limit"),
            tr("Caps how often the game presents, so the game itself runs at this rate. 0 leaves "
               "the frame rate to the game and the display."));
+    INSERT(Settings, raiders_dynamic_fps, tr("Splatoon Raiders: Dynamic FPS (experimental)"),
+           tr("Keeps the game's fixed 60 Hz simulation while rendering at the maximum rate "
+              "supported by the display and hardware. Runs multiple simulation updates when "
+              "rendering falls below 60 FPS and render-only frames when rendering exceeds "
+              "60 FPS. Presentation is uncapped and may tear. Requires Splatoon Raiders "
+              "update 1.1.0 and the Dynarmic CPU backend. Takes effect after restarting the game."));
     INSERT(Settings, vsync_mode, tr("VSync Mode:"),
            tr("FIFO (VSync) does not drop frames or exhibit tearing but is limited by the screen "
               "refresh rate.\nFIFO Relaxed allows tearing as it recovers from a slow down.\n"
