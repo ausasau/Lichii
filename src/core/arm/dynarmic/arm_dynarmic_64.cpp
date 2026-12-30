@@ -302,6 +302,7 @@ void DynarmicCallbacks64::ExceptionRaised(u64 pc, Dynarmic::A64::Exception excep
     }
 }
 
+void DynarmicCallbacks64::CallSVC(u32 svc) {
     if (m_process != nullptr && m_process->IsRaidersDynamicFpsPatchApplied()) {
         auto& state = m_process->GetRaidersDynamicFpsState();
         auto& jit = *m_parent.m_jit;
@@ -525,7 +526,6 @@ void DynarmicCallbacks64::ExceptionRaised(u64 pc, Dynarmic::A64::Exception excep
         }
     }
 
-void DynarmicCallbacks64::CallSVC(u32 svc) {
 #ifdef LICHII_ENABLE_VTX_HLE
     if (svc >= NvnHle::Thunk::SvcBase && m_parent.m_uses_wall_clock && !m_debugger_enabled) {
         auto& system = m_parent.m_system;
