@@ -2388,7 +2388,7 @@ private:
         const auto* const process = ctx.GetThread().GetOwnerProcess();
         const bool raiders_dynamic =
             process != nullptr &&
-            process->GetProgramId() == Common::GameIds::SplatoonRaidersProgramId &&
+            process->GetProgramId() == Settings::SplatoonRaidersProgramId &&
             process->IsRaidersDynamicFpsPatchApplied();
         const int frames_ahead = raiders_dynamic
                                      ? 0
@@ -2866,7 +2866,7 @@ private:
      */
     std::optional<PresentPacing> PresentInterval(u32 timing, const Kernel::KProcess* process) {
         if (process != nullptr &&
-            process->GetProgramId() == Common::GameIds::SplatoonRaidersProgramId &&
+            process->GetProgramId() == Settings::SplatoonRaidersProgramId &&
             process->IsRaidersDynamicFpsPatchApplied()) {
             Tegra::g_nx2_guest_frame_interval_ns.store(0, std::memory_order_relaxed);
             return std::nullopt;
