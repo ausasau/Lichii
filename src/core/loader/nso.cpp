@@ -491,7 +491,7 @@ std::optional<VAddr> AppLoader_NSO::LoadModule(
     // Nothing is patched; the present path writes both words with hyrule_dynamic_fps or
     // hyrule_30fps.
     if (load_into_process && name == "main" &&
-        process.GetProgramId() == Common::GameIds::SplatoonRaidersProgramId) {
+        process.GetProgramId() == Settings::SplatoonRaidersProgramId) {
         process.SetRaidersDynamicFpsPatchApplied(false);
         if (Settings::values.raiders_dynamic_fps.GetValue()) {
             constexpr std::array<u8, 0x20> BuildId{
