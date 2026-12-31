@@ -138,7 +138,7 @@ jobs:
       - name: Choose the platforms
         id: matrix
         env:
-          PLATFORMS: ${{ github.ref == 'refs/heads/raiders-dynamic-fps' && 'windows-x86_64' || inputs.platforms }}
+          PLATFORMS: ${{ github.ref == 'refs/heads/raiders-dynamic-fps' && 'windows and linux x86_64' || inputs.platforms }}
           PGO_TRAIN: ${{ inputs.pgo_train }}
           PUBLISH_RELEASE: ${{ github.ref == 'refs/heads/raiders-dynamic-fps' && 'false' || inputs.publish_release }}
         run: python3 -B tools/ci/release_matrix.py >> "$GITHUB_OUTPUT"
